@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Média Ponderada (Tema Escuro)</title>
+    <!-- Incluindo Tailwind CSS para estilização -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Configuração de fonte e cores de base para o Tema Escuro */
+        :root {
+            --primary-color: #3b82f6; /* Blue 500 */
+            --background-dark: #1f2937; /* Gray 800 */
+            --surface-dark: #111827; /* Gray 900 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--surface-dark); /* Fundo bem escuro */
+            color: #d1d5db; /* Gray 300 para texto padrão */
+        }
+        .card {
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5); /* Sombra mais forte para destaque */
+            background-color: var(--background-dark); /* Card um pouco mais claro que o fundo */
+        }
+        .input-field {
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background-color: #374151; /* Gray 700 para o input */
+            border-color: #4b5563; /* Gray 600 para a borda */
+            color: #f3f4f6; /* Texto branco no input */
+        }
+        .input-field:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="calculator-card" class="card p-6 md:p-10 rounded-xl w-full max-w-md">
+        <h1 class="text-3xl font-extrabold text-white mb-6 text-center">
+            Calculadora de notas 1c
+        </h1>
+
+        <p class="text-gray-400 mb-6 text-center">
+            Fórmula: (N1 &times; 3 + N2 &times; 3 + N3 &times; 4) / 10
+        </p>
+
+        <!-- Formulário de Notas -->
+        <div class="space-y-4">
+            <!-- Nota 1 -->
+            <div>
+                <label for="nota1" class="block text-sm font-medium text-gray-300">1 trimestre (Peso 3)</label>
+                <input type="number" id="nota1" min="0" max="10" step="0.1" placeholder="Ex: 7.5"
+                       class="mt-1 block w-full p-3 border rounded-lg input-field focus:ring-2"
+                       aria-label="Nota 1 com peso 3">
+            </div>
+
+            <!-- Nota 2 -->
+            <div>
+                <label for="nota2" class="block text-sm font-medium text-gray-300">2 trimestre (Peso 3)</label>
+                <input type="number" id="nota2" min="0" max="10" step="0.1" placeholder="Ex: 6.0"
+                       class="mt-1 block w-full p-3 border rounded-lg input-field focus:ring-2"
+                       aria-label="Nota 2 com peso 3">
+            </div>
+
+            <!-- Nota 3 -->
+            <div>
+                <label for="nota3" class="block text-sm font-medium text-gray-300">3 trimestre (Peso 4)</label>
+                <input type="number" id="nota3" min="0" max="10" step="0.1" placeholder="Ex: 8.8"
+                       class="mt-1 block w-full p-3 border rounded-lg input-field focus:ring-2"
+                       aria-label="Nota 3 com peso 4">
+            </div>
+        </div>
+
+        <!-- Botão de Cálculo -->
+        <button onclick="calcularMedia()"
+                class="mt-6 w-full py-3 px-4 border border-transparent rounded-lg text-lg font-semibold text-white bg-blue-600 hover:bg-blue-500 transition duration-300 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50 active:bg-blue-700">
+            Calcular nota final
+        </button>
+
+        <!-- Área de Resultado e Mensagens -->
+        <div id="resultado-container" class="mt-6 p-4 rounded-lg bg-gray-700 border border-gray-600 hidden">
+            <p id="resultado" class="text-xl font-bold text-center text-white"></p>
+        </div>
+
+        <!-- Área de Erro (Modal) -->
+        <div id="modal-erro" class="fixed inset-0 bg-gray-900 bg-opacity-70 hidden items-center justify-center z-50">
+            <div class="bg-gray-800 p-6 rounded-xl max-w-sm w-full card border border-red-700">
+                <h3 class="text-xl font-bold text-red-400 mb-3">Erro de Entrada</h3>
+                <p id="mensagem-erro" class="text-gray-300 mb-4">
+                    Por favor, insira valores numéricos válidos para todas as notas.
+                </p>
+                <button onclick="fecharModalErro()" class="w-full py-2 bg-red-600 text-white rounded-lg hover:bg-red-500 transition">
+                    Entendi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Função principal para calcular a média
+        function calcularMedia() {
+            // Obter os valores dos campos de input.
+            const nota1String = document.getElementById('nota1').value;
+            const nota2String = document.getElementById('nota2').value;
+            const nota3String = document.getElementById('nota3').value;
+
+            // Tentativa de converter para número, usando substituição de vírgula por ponto.
+            const n1 = parseFloat(nota1String.replace(',', '.'));
+            const n2 = parseFloat(nota2String.replace(',', '.'));
+            const n3 = parseFloat(nota3String.replace(',', '.'));
+
+            // Validação das entradas
+            if (isNaN(n1) || isNaN(n2) || isNaN(n3) || n1 < 0 || n2 < 0 || n3 < 0) {
+                document.getElementById('mensagem-erro').textContent = "Por favor, insira valores numéricos e positivos para todas as notas antes de calcular.";
+                abrirModalErro();
+                document.getElementById('resultado-container').classList.add('hidden');
+                return;
+            }
+
+            // Pesos
+            const peso1 = 3;
+            const peso2 = 3;
+            const peso3 = 4;
+            const somaPesos = peso1 + peso2 + peso3; // Total: 10
+
+            // O Cálculo da Média Ponderada
+            const numerador = (n1 * peso1) + (n2 * peso2) + (n3 * peso3);
+            const media = numerador / somaPesos;
+
+            // Exibir o resultado
+            const resultadoElement = document.getElementById('resultado');
+            resultadoElement.textContent = `Média Final: ${media.toFixed(2)}`; // Exibe com 2 casas decimais
+
+            // Mostrar o container de resultado
+            document.getElementById('resultado-container').classList.remove('hidden');
+
+            // Adicionar classe para destaque visual do resultado no tema escuro
+            resultadoElement.classList.remove('text-red-400', 'text-green-400', 'text-yellow-400');
+            
+            // Ajustando os thresholds de cores
+            if (media >= 7.0) {
+                resultadoElement.classList.add('text-green-400'); // Verde claro para aprovado
+            } else if (media >= 5.0) {
+                resultadoElement.classList.add('text-yellow-400'); // Amarelo claro para recuperação/alerta
+            } else {
+                resultadoElement.classList.add('text-red-400'); // Vermelho claro para reprovado
+            }
+        }
+
+        // Funções para controle do Modal de Erro
+        function abrirModalErro() {
+            document.getElementById('modal-erro').classList.remove('hidden');
+            document.getElementById('modal-erro').classList.add('flex');
+        }
+
+        function fecharModalErro() {
+            document.getElementById('modal-erro').classList.add('hidden');
+            document.getElementById('modal-erro').classList.remove('flex');
+        }
+    </script>
+</body>
+</html>
